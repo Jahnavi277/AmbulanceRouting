@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Ambulance Routing System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+</head>
+
+<body>
+
+    <!-- HERO -->
+    <header class="hero">
+        <h1><span class="hero-ambulance">🚑</span> Smart Ambulance Routing System</h1>
+        <button id="themeToggle" aria-label="Toggle theme" title="Toggle light / dark theme">🌓</button>
+        <p>AI-powered emergency routing with search algorithms, CSP constraints, probabilistic reasoning and hospital decision support.</p>
+    </header>
+
+    <!-- STATUS -->
+    <section class="status-grid">
+        <div class="status-card">
+            <h3>❤️ Patient</h3>
+            <p id="patientStatus">Waiting...</p>
+        </div>
+        <div class="status-card">
+            <h3>🚑 Ambulance</h3>
+            <p id="ambulanceStatus">Waiting...</p>
+        </div>
+        <div class="status-card">
+            <h3>📍 Algorithm</h3>
+            <p id="selectedAlgorithm">A*</p>
+        </div>
+        <div class="status-card">
+            <h3>⚠ Risk</h3>
+            <p id="riskStatus">Unknown</p>
+        </div>
+    </section>
+
+    <!-- INPUT + MAP -->
+    <section class="main-grid">
+        <div class="input-panel">
+            <h2>Patient Details</h2>
+
+            <label>Severity</label>
+            <select id="severity">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+            </select>
+
+            <label>Choose Algorithm</label>
+            <select id="algorithm">
+                <option>BFS</option>
+                <option>DFS</option>
+                <option>UCS</option>
+                <option selected>A*</option>
+                <option>Greedy</option>
+            </select>
+
+            <div id="instructions" class="instructions">
+                Click <strong>Place Patient</strong> then tap the map, then click <strong>Place Ambulance</strong>.
+            </div>
+
+            <button id="patientBtn">❤️ Place Patient</button>
+            <button id="ambulanceBtn">🚑 Place Ambulance</button>
+            <button id="calculateBtn">🚀 Calculate Route</button>
+            <button id="resetBtn">🔄 Reset</button>
+
+            <!-- CSP CONSTRAINT TOGGLES -->
+            <div class="constraints-panel">
+                <h4>🔒 Active Constraints</h4>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cIcu" checked> Requires ICU (Critical/High severity)
+                </label>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cCapacity" checked> Must have available capacity
+                </label>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cRoad" checked> Must have road access
+                </label>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cTraffic" checked> Traffic ≤ 70% (low congestion)
+                </label>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cDistance" checked> Distance ≤ 20 km from patient
+                </label>
+                <label class="constraint-item">
+                    <input type="checkbox" id="cSpecialty"> Requires Trauma Centre
+                </label>
+            </div>
+
+            <div class="legend">
+                <h3>Route Legend</h3>
+                <p>🔵 BFS</p>
+                <p>🟢 DFS</p>
+                <p>🟣 UCS</p>
+                <p>🔴 A*</p>
+                <p>🟠 Greedy</p>
+                <p>⚫ Ambulance → Patient</p>
+            </div>
+        </div>
+        <div id="map"></div>
+    </section>
+
+    <!-- MODULE 1 -->
+    <section class="module-card">
+        <h2>🧠 Module 1 - PEAS</h2>
+        <div class="peas-grid">
+            <div>
+                <h3>Performance</h3>
+                <ul>
+                    <li>Fast response time</li>
+                    <li>Route reliability</li>
+                    <li>Patient safety</li>
+                    <li>Minimise cost</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Environment</h3>
+                <ul>
+                    <li>Road graph</li>
+                    <li>Hospitals</li>
+                    <li>Traffic uncertainty</li>
+                    <li>Patient condition</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Actuators</h3>
+                <ul>
+                    <li>Dispatch ambulance</li>
+                    <li>Select hospital</li>
+                    <li>Signal routing</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Sensors</h3>
+                <ul>
+                    <li>GPS location</li>
+                    <li>Patient vitals</li>
+                    <li>Traffic data</li>
+                    <li>Hospital status</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODULE 2 -->
+    <section class="module-card">
+        <h2>🔍 Module 2 - Search Algorithms</h2>
+        <div id="algorithmCards" class="algo-grid"></div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section class="module-card">
+        <h2>📊 Algorithm Comparison</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Distance</th>
+                    <th>Time</th>
+                    <th>Cost</th>
+                    <th>Nodes</th>
+                </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+        </table>
+    </section>
+
+    <!-- MODULE 3 -->
+    <section class="module-card">
+        <h2>🏥 Module 3 - CSP (Constraint Satisfaction)</h2>
+        <div id="cspResults"></div>
+    </section>
+
+    <section class="module-card">
+        <h2>📋 Hospital Diagnostics</h2>
+        <div id="hospitalDetails"></div>
+    </section>
+
+    <!-- MODULE 4 -->
+    <section class="module-card">
+        <h2>🎯 Module 4 - Decision Making</h2>
+        <div id="decisionResults"></div>
+    </section>
+
+    <!-- MODULE 5 -->
+    <section class="module-card">
+        <h2>⚠ Module 5 - Probabilistic Reasoning</h2>
+        <div id="probabilityResults"></div>
+    </section>
+
+    <!-- FINAL -->
+    <section class="recommendation">
+        <h2>🏆 Final Recommendation</h2>
+        <div id="finalRecommendation">Waiting for Calculation...</div>
+    </section>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}?v=5"></script>
+</body>
+
+</html>
